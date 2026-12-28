@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LatentTinker social card</title>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("../assets/fonts/space-grotesk-500.woff2") format("woff2");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Space Grotesk";
+      src: url("../assets/fonts/space-grotesk-700.woff2") format("woff2");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("../assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
+      font-weight: 400;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+    body {
+      background: #f2efe6;
+      color: #11130f;
+      font-family: "Space Grotesk", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      padding: 42px 52px;
+      background-image: radial-gradient(rgba(17, 19, 15, 0.15) 0.75px, transparent 0.9px);
+      background-size: 18px 18px;
+      overflow: hidden;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand svg { width: 36px; height: 36px; }
+    .brand-word { font-size: 24px; font-weight: 700; letter-spacing: -0.055em; }
+    .brand-word span { color: #ff5a2b; }
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 660px;
+    }
+    .eyebrow {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      color: #575548;
+      text-transform: uppercase;
+    }
+    h1 {
+      position: absolute;
+      top: 124px;
+      left: 52px;
+      margin: 0;
+      max-width: 690px;
+      font-size: 83px;
+      font-weight: 700;
+      line-height: 0.93;
+      letter-spacing: -0.06em;
+    }
+    h1 em {
+      display: block;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 0.88em;
+      font-weight: 400;
+      font-style: italic;
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+    }
+    .lede {
+      position: absolute;
+      top: 376px;
+      left: 54px;
+      width: 590px;
+      margin: 0;
+      color: #3f4036;
+      font-size: 21px;
+      line-height: 1.45;
+      letter-spacing: -0.015em;
+    }
+    .pills {
+      position: absolute;
+      left: 54px;
+      bottom: 89px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 640px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid rgba(17, 19, 15, 0.35);
+      border-radius: 999px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      line-height: 1.2;
+    }
+    .pill-hot { background: #c6f45d; border-color: #11130f; }
+    .brandline {
+      position: absolute;
+      left: 54px;
+      bottom: 42px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: #625f50;
+    }
+    .brandline b { color: #11130f; font-weight: 500; }
+    .visual {
+      position: absolute;
+      top: 103px;
+      right: 42px;
+      width: 430px;
+      height: 466px;
+      padding: 20px 20px 17px;
+      background: #0b1016;
+      border: 1px solid #11130f;
+      border-radius: 22px;
+      box-shadow: 12px 12px 0 #11130f;
+      color: #f7f4ec;
+      transform: rotate(2.3deg);
+    }
+    .visual-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(247, 244, 236, 0.16);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: rgba(247, 244, 236, 0.55);
+      text-transform: uppercase;
+    }
+    .visual-head span:last-child { color: #ffd166; }
+    #latent-card { display: block; width: 100%; height: 338px; margin-top: 4px; }
+    .visual-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 9px;
+      border-top: 1px solid rgba(247, 244, 236, 0.16);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      color: rgba(247, 244, 236, 0.5);
+    }
+    .visual-foot b { color: #c6f45d; font-weight: 400; }
+    .stamp {
+      position: absolute;
+      right: 27px;
+      bottom: 22px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 96px;
+      height: 96px;
+      border: 1px solid #11130f;
+      border-radius: 50%;
+      background: #ff5a2b;
+      color: #11130f;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      font-weight: 400;
+      line-height: 1.35;
+      text-align: center;
+      transform: rotate(-9deg);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="topline">
+      <div class="brand">
+        <svg viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="1" y="1" width="42" height="42" rx="11" fill="#11130f"/>
+          <path d="M8 24c4-9 8 9 12 0s6-15 16-6" fill="none" stroke="#ff5a2b" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="33" cy="31" r="4" fill="#c6f45d"/>
+        </svg>
+        <span class="brand-word">latent<span>tinker</span></span>
+      </div>
+      <span class="eyebrow">JEPA world-model lab</span>
+    </div>
+
+    <h1>A robot learns <em>a world it can</em><em>plan inside.</em></h1>
+    <p class="lede">Train a 13k-parameter world model from 8×8 pixels — then let it imagine futures and plan to a goal.</p>
+
+    <div class="pills">
+      <span class="pill pill-hot">TRAIN IN YOUR BROWSER</span>
+      <span class="pill">NO PRETRAINED WEIGHTS</span>
+      <span class="pill">ZERO RUNTIME DEPS</span>
+    </div>
+    <div class="brandline"><b>latenttinker</b> · an open little lab for embodied AI · MIT</div>
+
+    <div class="visual" aria-hidden="true">
+      <div class="visual-head"><span>02 / The latent</span><span>z ∈ R²</span></div>
+      <svg id="latent-card" viewBox="0 0 390 338"></svg>
+      <div class="visual-foot"><span>colour = true position</span></div>
+    </div>
+    <div class="stamp" aria-hidden="true">13,066<br>PARAMS<br>NO DECODER</div>
+  </div>
+  <script>
+    (function () {
+      const svg = document.getElementById('latent-card');
+      const NS = 'http://www.w3.org/2000/svg';
+      const side = 15;
+      const cx = 195, cy = 166;
+      const pts = [];
+      function map(u, v) {
+        const su = u - 0.5, sv = v - 0.5;
+        const a = 0.52;
+        const du = su * Math.cos(a) - sv * Math.sin(a);
+        const dv = su * Math.sin(a) + sv * Math.cos(a);
+        const warpU = du + 0.055 * Math.sin(sv * 8.5);
+        const warpV = dv + 0.045 * Math.cos(su * 7.5);
+        return [cx + warpU * 355, cy - warpV * 285];
+      }
+      function add(tag, attrs) {
+        const el = document.createElementNS(NS, tag);
+        for (const k of Object.keys(attrs)) el.setAttribute(k, attrs[k]);
+        svg.appendChild(el);
+        return el;
+      }
+      // axes and frames
+      add('line', { x1: 18, y1: cy, x2: 372, y2: cy, stroke: 'rgba(240,236,224,.20)' });
+      add('line', { x1: cx, y1: 10, x2: cx, y2: 322, stroke: 'rgba(240,236,224,.20)' });
+      add('rect', { x: 16, y: 8, width: 358, height: 314, rx: 4, fill: 'none', stroke: 'rgba(240,236,224,.08)' });
+      for (let y = 0; y < side; y++) {
+        for (let x = 0; x < side; x++) {
+          const u = (x + 0.5) / side;
+          const v = (y + 0.5) / side;
+          pts.push({ u, v, p: map(u, v) });
+        }
+      }
+      for (let i = 0; i < pts.length; i++) {
+        const x = i % side, y = Math.floor(i / side);
+        if (x + 1 < side) {
+          const q = pts[i + 1].p;
+          add('line', { x1: pts[i].p[0], y1: pts[i].p[1], x2: q[0], y2: q[1], stroke: 'rgba(240,236,224,.12)' });
+        }
+        if (y + 1 < side) {
+          const q = pts[i + side].p;
+          add('line', { x1: pts[i].p[0], y1: pts[i].p[1], x2: q[0], y2: q[1], stroke: 'rgba(240,236,224,.12)' });
+        }
+      }
+      for (const pt of pts) {
+        const hue = 200 + pt.u * 132;
+        const light = 44 + pt.v * 26;
+        add('circle', {
+          cx: pt.p[0], cy: pt.p[1], r: 2.5,
+          fill: `hsl(${hue.toFixed(1)} 86% ${light.toFixed(1)}%)`,
+        });
+      }
+      // current and goal markers in the visual's own warped coordinate space
+      const now = map(0.31, 0.68);
+      const goal = map(0.68, 0.34);
+      add('circle', { cx: now[0], cy: now[1], r: 8, fill: 'rgba(11,16,22,.75)', stroke: '#f7f4ec', 'stroke-width': 2 });
+      add('circle', { cx: now[0], cy: now[1], r: 2.4, fill: '#f7f4ec' });
+      add('circle', { cx: goal[0], cy: goal[1], r: 9, fill: 'rgba(11,16,22,.75)', stroke: '#ffd166', 'stroke-width': 2 });
+      add('path', {
+        d: `M ${goal[0]} ${goal[1] - 4} L ${goal[0] + 4} ${goal[1]} L ${goal[0]} ${goal[1] + 4} L ${goal[0] - 4} ${goal[1]} Z`,
+        fill: '#ffd166',
+      });
+      add('path', {
+        d: `M ${now[0]} ${now[1]} C ${now[0] + 25} ${now[1] - 40}, ${goal[0] - 45} ${goal[1] + 35}, ${goal[0] - 6} ${goal[1] + 4}`,
+        fill: 'none', stroke: 'rgba(247,244,236,.8)', 'stroke-width': 1.6, 'stroke-dasharray': '4 5',
+      });
+    })();
+  </script>
+</body>
+</html>

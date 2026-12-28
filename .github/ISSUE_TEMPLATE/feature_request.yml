@@ -1,0 +1,23 @@
+name: Feature or experiment idea
+description: A concrete way to make the lab clearer, more useful or more honest.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you change, and what would a visitor learn from it?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Smallest useful version
+      description: Keep the zero-dependency, no-build constraint in mind if possible.
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: It can run offline, in the browser, without an API key.
+        - label: It does not overstate what the toy model proves.

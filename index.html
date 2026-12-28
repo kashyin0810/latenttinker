@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LatentTinker — train a JEPA world model in your browser</title>
+  <meta name="description" content="A tiny embodied-AI lab: train a JEPA-style world model from 8×8 pixels, inspect its latent map, and use it to plan to a goal. Zero install, no pretrained weights.">
+  <meta name="theme-color" content="#f2efe6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311130f'/%3E%3Cpath d='M13 22c8-10 14 10 22 0s10-8 16-2' fill='none' stroke='%23ff5a2b' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='45' cy='43' r='6' fill='%23c6f45d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/fonts-inline.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#lab" data-i18n="a11y.skip">Skip to the live lab</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="LatentTinker home">
+        <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="1" y="1" width="42" height="42" rx="11" fill="currentColor"/>
+          <path d="M8 24c4-9 8 9 12 0s6-15 16-6" fill="none" stroke="#ff5a2b" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="33" cy="31" r="4" fill="#c6f45d"/>
+        </svg>
+        <span class="brand-word">latent<span>tinker</span></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#lab" data-i18n="nav.lab">Live lab</a>
+        <a href="#how" data-i18n="nav.how">How it works</a>
+        <a href="#papers" data-i18n="nav.papers">Papers</a>
+      </nav>
+      <div class="top-actions">
+        <span class="version">v0.1</span>
+        <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="hero.eyebrow">Embodied AI · JEPA world-model lab</span></p>
+        <h1>
+          <span data-i18n="hero.title1">See a robot learn</span><br>
+          <em data-i18n="hero.title2">a world it can plan inside.</em>
+        </h1>
+        <p class="lede" data-i18n="hero.lede">LatentTinker trains a small JEPA-style world model in your browser. It never redraws a pixel. It learns to predict the future in latent space — then searches that imagined space to reach a goal.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#lab"><span data-i18n="hero.labCta">Open the lab</span><span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="#how"><span data-i18n="hero.howCta">See how it works</span><span aria-hidden="true">→</span></a>
+        </div>
+        <p class="hero-meta"><span class="meta-mark"></span><span data-i18n="hero.footnote">No install · No pretrained weights · No telemetry</span></p>
+      </div>
+
+      <aside class="hero-card" aria-label="JEPA field note">
+        <div class="hero-card-head">
+          <span class="mono-label" data-i18n="hero.cardLabel">Field note 001</span>
+          <span class="mono-label accent-label" data-i18n="hero.cardTag">JEPA</span>
+        </div>
+        <div class="hero-pixels-wrap">
+          <div id="hero-pixels" class="hero-pixels" aria-hidden="true"></div>
+          <div class="hero-pixels-arrow" aria-hidden="true">→</div>
+          <div class="hero-latent" aria-hidden="true">
+            <svg viewBox="0 0 180 112" role="presentation">
+              <line x1="10" y1="56" x2="170" y2="56" stroke="currentColor" stroke-opacity=".16"/>
+              <line x1="90" y1="8" x2="90" y2="104" stroke="currentColor" stroke-opacity=".16"/>
+              <path d="M35 78 C60 24, 110 94, 148 36" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.3" stroke-dasharray="3 4"/>
+              <circle cx="35" cy="78" r="5" fill="#5eead4"/>
+              <circle cx="64" cy="34" r="4.5" fill="#60a5fa"/>
+              <circle cx="99" cy="68" r="5" fill="#c084fc"/>
+              <circle cx="148" cy="36" r="5" fill="#ff5a2b"/>
+              <circle cx="16" cy="24" r="2.5" fill="#c6f45d"/>
+            </svg>
+          </div>
+        </div>
+        <div class="hero-formula" aria-label="Predictor formula">
+          <span>ẑ<sub>t+1</sub> = P(z<sub>t</sub>, a<sub>t</sub>)</span>
+          <span class="formula-tag">no decoder</span>
+        </div>
+        <ol class="hero-points">
+          <li><span>01</span><strong data-i18n="hero.cardBullet1">Predict in representation space</strong></li>
+          <li><span>02</span><strong data-i18n="hero.cardBullet2">Never reconstruct the pixels</strong></li>
+          <li><span>03</span><strong data-i18n="hero.cardBullet3">Plan where the model imagines</strong></li>
+        </ol>
+        <div class="hero-card-foot"><span data-i18n="hero.cardFooter">8 × 8 camera · 2-D latent</span><span aria-hidden="true">↳</span></div>
+      </aside>
+    </section>
+
+    <section id="lab" class="lab section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="lab.eyebrow">The experiment</span></p>
+          <h2 data-i18n="lab.title">A tiny world model, live</h2>
+        </div>
+        <p class="section-sub" data-i18n="lab.sub">Train it, inspect the latent map, then click the arena to set a goal and let the planner try.</p>
+      </div>
+
+      <div class="lab-grid">
+        <article class="panel world-panel">
+          <header class="panel-head">
+            <div>
+              <p class="panel-label" data-i18n="lab.worldLabel">01 / The world</p>
+              <h3 data-i18n="lab.worldTitle">A robot in a unit arena</h3>
+            </div>
+            <div class="chips" aria-hidden="true">
+              <span class="chip" data-i18n="lab.worldChip1">8×8 camera</span>
+              <span class="chip chip-ghost" data-i18n="lab.worldChip2">holonomic</span>
+            </div>
+          </header>
+          <div class="canvas-frame">
+            <canvas id="arena" role="img" aria-label="Robot arena. The orange disc is the robot; the blue ring is the goal. Click to move the goal." data-i18n-aria="lab.worldAria"></canvas>
+          </div>
+          <p class="panel-note" data-i18n="lab.worldHint">Click anywhere in the arena to move the goal. The model only ever sees 8×8 pixel frames — never the coordinates.</p>
+        </article>
+
+        <article class="panel latent-panel">
+          <header class="panel-head">
+            <div>
+              <p class="panel-label" data-i18n="lab.latentLabel">02 / The latent</p>
+              <h3 data-i18n="lab.latentTitle">What the encoder calls “here”</h3>
+            </div>
+            <div class="latent-legend">
+              <span><i class="legend-ring"></i><span data-i18n="lab.legendNow">current</span></span>
+              <span><i class="legend-goal"></i><span data-i18n="lab.legendGoal">goal</span></span>
+            </div>
+          </header>
+          <div class="canvas-frame canvas-frame-dark">
+            <canvas id="latent" role="img" aria-label="Scatter plot of encoder embeddings for a grid of arena positions, coloured by their true coordinates." data-i18n-aria="lab.latentAria"></canvas>
+          </div>
+          <p class="panel-note panel-note-dark" data-i18n="lab.latentHint">Each dot is a position from the arena passed through the encoder. Lines join neighbouring states. A healthy map stays spread out and locally smooth.</p>
+        </article>
+      </div>
+
+      <div class="console">
+        <div class="run-row">
+          <button id="train-btn" class="btn btn-primary" type="button">Train 2,000 steps</button>
+          <button id="reset-btn" class="btn btn-outline" type="button" data-i18n="btn.reset">Reset</button>
+          <span class="run-sep" aria-hidden="true"></span>
+          <button id="goal-btn" class="btn btn-outline" type="button" data-i18n="btn.newGoal">New goal</button>
+          <button id="bot-btn" class="btn btn-outline" type="button" data-i18n="btn.resetBot">Reset robot</button>
+          <button id="plan-btn" class="btn btn-plan" type="button" disabled>Plan to goal →</button>
+        </div>
+        <div class="progress-row">
+          <span id="status-pill" class="status-pill" data-state="untrained">untrained</span>
+          <div class="progress-track" aria-hidden="true"><div id="progress-bar" class="progress-bar"></div></div>
+          <span id="progress-label" class="progress-label">0 / 2,000</span>
+        </div>
+        <div class="metric-grid" aria-live="polite">
+          <div class="metric">
+            <span class="metric-label" data-i18n="metric.steps">Optimizer steps</span>
+            <strong id="m-steps">0</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-i18n="metric.loss">Loss</span>
+            <strong id="m-loss">—</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-i18n="metric.r2">Readout R²</span>
+            <strong id="m-r2">—</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-i18n="metric.rank">Effective rank</span>
+            <strong id="m-rank">—</strong>
+          </div>
+          <div class="metric metric-plan">
+            <span class="metric-label" data-i18n="metric.plan">Last plan</span>
+            <strong id="m-plan">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="lower-grid">
+        <article class="chart-card panel panel-light">
+          <header class="chart-head">
+            <div>
+              <p class="panel-label" data-i18n="loss.title">Loss curve</p>
+              <p class="chart-sub" data-i18n="loss.unit">latent MSE + regularisers</p>
+            </div>
+            <span class="mono-label" id="loss-step">step 0</span>
+          </header>
+          <div class="chart-wrap">
+            <canvas id="loss-chart" aria-label="Training loss over optimizer steps"></canvas>
+            <p id="loss-empty" class="chart-empty" data-i18n="loss.empty">Press train and the loss curve will draw itself here.</p>
+          </div>
+        </article>
+
+        <aside class="watch-card panel panel-light">
+          <p class="panel-label" data-i18n="watch.eyebrow">What to watch</p>
+          <h3 data-i18n="watch.title">Four signals worth reading</h3>
+          <ol class="watch-list">
+            <li><span>01</span><p data-i18n="watch.item1">Start with effective rank. 2.00 means both latent dimensions are doing work; near 1 means the representation has collapsed onto a line.</p></li>
+            <li><span>02</span><p data-i18n="watch.item2">Readout R² measures how well a linear map decodes (x, y) from z. It should climb above 0.9 for a usable map.</p></li>
+            <li><span>03</span><p data-i18n="watch.item3">The coloured cloud should stretch into a smooth sheet: neighbouring arena positions should also be neighbours in latent space.</p></li>
+            <li><span>04</span><p data-i18n="watch.item4">The planner samples short action sequences with the learned predictor and a cross-entropy method (CEM), executes one step, then replans from what it really observed.</p></li>
+          </ol>
+        </aside>
+      </div>
+
+      <p class="data-note" data-i18n="lab.dataNote">Reproducible demo: 8,000 random transitions · seed 7 · 2,000 optimizer steps. Everything runs in this tab. No server, no upload.</p>
+    </section>
+
+    <section id="how" class="how section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot eyebrow-dot-blue"></span><span data-i18n="how.eyebrow">Under the hood</span></p>
+          <h2 data-i18n="how.title">A JEPA, stripped to the parts that matter.</h2>
+        </div>
+        <p class="section-sub" data-i18n="how.lede">This is not a video foundation model. It is the smallest runnable version of the same bet: predict a representation, not the world’s pixels — and plan inside that representation.</p>
+      </div>
+
+      <div class="steps">
+        <article class="step-card">
+          <div class="step-number" aria-hidden="true">01</div>
+          <p class="step-label" data-i18n="how.step1Label">01 / Encode</p>
+          <h3 data-i18n="how.step1Title">Turn a view into a latent</h3>
+          <p data-i18n="how.step1Body">An 8×8 camera frame goes through the online encoder to produce zₜ. A slowly updated EMA copy encodes the next frame and serves as a stop-gradient target.</p>
+          <pre class="formula"><code>z<sub>t</sub> = E<sub>θ</sub>(o<sub>t</sub>)
+z̄<sub>t+1</sub> = EMA(E<sub>θ</sub>)(o<sub>t+1</sub>)   <span>stop-grad</span></code></pre>
+        </article>
+        <article class="step-card">
+          <div class="step-number" aria-hidden="true">02</div>
+          <p class="step-label" data-i18n="how.step2Label">02 / Predict</p>
+          <h3 data-i18n="how.step2Title">Predict the next representation</h3>
+          <p data-i18n="how.step2Body">The predictor receives zₜ and an action aₜ and outputs ẑₜ₊₁. The loss is latent MSE — no pixels are ever reconstructed. VICReg variance/covariance terms and a tiny linear grounding head keep the map spread out and usable.</p>
+          <pre class="formula"><code>ẑ<sub>t+1</sub> = P<sub>φ</sub>(z<sub>t</sub>, a<sub>t</sub>)
+L = ‖ẑ<sub>t+1</sub> − z̄<sub>t+1</sub>‖² + λ<sub>var</sub>V + λ<sub>cov</sub>C + λ<sub>R</sub>‖R(z<sub>t</sub>) − p<sub>t</sub>‖²</code></pre>
+        </article>
+        <article class="step-card">
+          <div class="step-number" aria-hidden="true">03</div>
+          <p class="step-label" data-i18n="how.step3Label">03 / Plan</p>
+          <h3 data-i18n="how.step3Title">Search inside imagination</h3>
+          <p data-i18n="how.step3Body">Given a goal, the planner samples short action sequences, rolls them through the learned predictor, and scores where the latent ends up. It executes the first action, observes the real state, and plans again.</p>
+          <pre class="formula"><code>a<sup>*</sup> = arg min<sub>a</sub> ‖R(P(z<sub>t</sub>, a)) − g‖²
+roll out → execute one step → observe → replan</code></pre>
+        </article>
+      </div>
+
+      <aside class="readout-callout">
+        <div class="callout-mark" aria-hidden="true">R</div>
+        <div>
+          <h3 data-i18n="how.readoutTitle">Why a readout?</h3>
+          <p data-i18n="how.readoutBody">A JEPA latent is not guaranteed to be a metric space. A tiny linear head R: z → (x, y), trained jointly, gives the planner a calibrated cost. The dynamics and the search still live in latent space — but this keeps the teaching demo honest about what the cost means.</p>
+        </div>
+      </aside>
+
+      <aside class="limits-card">
+        <div class="limits-head">
+          <span class="mono-label">READ ME / 00</span>
+          <h3 data-i18n="how.limitsTitle">Limits, stated plainly</h3>
+        </div>
+        <ul class="limits-list">
+          <li data-i18n="how.limit1">Toy holonomic robot, 8×8 pixels, 2-D latent. No real images, no contact, no arm.</li>
+          <li data-i18n="how.limit2">The predictor is trained on one-step prediction; the planner is a two-step CEM and acts like short-horizon model-predictive control, not a learned policy.</li>
+          <li data-i18n="how.limit3">The readout is supervised with simulator positions. Robot JEPAs in the wild often plan with goal images, learned costs, or reward models instead.</li>
+          <li data-i18n="how.limit4">It is a teaching model built to make JEPA legible. It is not V-JEPA 2 and does not reproduce any paper.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section id="papers" class="papers section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot eyebrow-dot-orange"></span><span data-i18n="papers.eyebrow">Go deeper</span></p>
+          <h2 data-i18n="papers.title">Read the real thing next.</h2>
+        </div>
+        <p class="section-sub" data-i18n="papers.lede">The official papers and implementations go much further than this little lab. Start with I-JEPA and VICReg, then see how V-JEPA 2 turns an action-conditioned latent world model into a planner.</p>
+      </div>
+
+      <ol class="paper-list">
+        <li>
+          <span class="paper-index">01</span>
+          <div>
+            <h3><a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener noreferrer">A Path Towards Autonomous Machine Intelligence</a></h3>
+            <p class="paper-meta">Yann LeCun · 2022 · OpenReview</p>
+            <p class="paper-note" data-i18n="papers.note1">LeCun’s roadmap: world models, joint-embedding prediction, and why not reconstruct.</p>
+          </div>
+          <span class="paper-arrow" aria-hidden="true">↗</span>
+        </li>
+        <li>
+          <span class="paper-index">02</span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2301.08243" target="_blank" rel="noopener noreferrer">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</a></h3>
+            <p class="paper-meta">Mahmoud Assran et al. · I-JEPA · CVPR 2023 · arXiv:2301.08243</p>
+            <p class="paper-note" data-i18n="papers.note2">Predict the representation of masked target blocks from context, not their pixels.</p>
+          </div>
+          <span class="paper-arrow" aria-hidden="true">↗</span>
+        </li>
+        <li>
+          <span class="paper-index">03</span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2105.04906" target="_blank" rel="noopener noreferrer">VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning</a></h3>
+            <p class="paper-meta">Adrien Bardes, Jean Ponce, Yann LeCun · ICLR 2022 · arXiv:2105.04906</p>
+            <p class="paper-note" data-i18n="papers.note3">The variance–invariance–covariance regulariser used in this page.</p>
+          </div>
+          <span class="paper-arrow" aria-hidden="true">↗</span>
+        </li>
+        <li>
+          <span class="paper-index">04</span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener noreferrer">V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning</a></h3>
+            <p class="paper-meta">Meta FAIR · 2025 · arXiv:2506.09985</p>
+            <p class="paper-note" data-i18n="papers.note4">Video world models with an action-conditioned predictor, used for robot planning.</p>
+          </div>
+          <span class="paper-arrow" aria-hidden="true">↗</span>
+        </li>
+        <li>
+          <span class="paper-index">05</span>
+          <div>
+            <h3><a href="https://arxiv.org/abs/2411.04983" target="_blank" rel="noopener noreferrer">DINO-WM: World Models on Pre-trained Visual Features enable Zero-shot Planning</a></h3>
+            <p class="paper-meta">Gaoyue Zhou, Hengkai Pan, Yann LeCun, Lerrel Pinto · 2024 · arXiv:2411.04983</p>
+            <p class="paper-note" data-i18n="papers.note5">Learn a latent dynamics model on frozen DINO features and plan zero-shot.</p>
+          </div>
+          <span class="paper-arrow" aria-hidden="true">↗</span>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <a class="brand brand-footer" href="#top" aria-label="LatentTinker home">
+        <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="1" y="1" width="42" height="42" rx="11" fill="currentColor"/>
+          <path d="M8 24c4-9 8 9 12 0s6-15 16-6" fill="none" stroke="#ff5a2b" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="33" cy="31" r="4" fill="#c6f45d"/>
+        </svg>
+        <span class="brand-word">latent<span>tinker</span></span>
+      </a>
+      <p data-i18n="footer.tagline">An open little lab for learning embodied AI.</p>
+      <p class="footer-mono" data-i18n="footer.built">Representations in · futures out</p>
+    </div>
+    <div class="footer-bottom">
+      <span data-i18n="footer.disclaimer">Not affiliated with the cited labs or authors.</span>
+      <span class="footer-links">
+        <a href="LICENSE" data-i18n="footer.license">MIT License</a>
+        <a href="#top" data-i18n="footer.top">Back to top ↑</a>
+      </span>
+    </div>
+  </footer>
+
+  <noscript>
+    <div class="noscript">LatentTinker needs JavaScript to train the model and draw the lab. The explanation above is still readable.</div>
+  </noscript>
+
+  <script src="src/core.js"></script>
+  <script src="src/i18n.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

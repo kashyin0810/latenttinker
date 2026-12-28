@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in the lab does not work as described.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make LatentTinker more honest. Please do not paste secrets or private data.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the button/panel and the exact result you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: e.g. Chrome 140 on Android 15
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors (if any)
+      render: shell

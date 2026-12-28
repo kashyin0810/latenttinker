@@ -1,0 +1,54 @@
+{
+  "name": "latenttinker",
+  "version": "0.1.0",
+  "description": "Train a tiny JEPA-style world model from pixels and plan with it — entirely in your browser.",
+  "homepage": "https://kashyin0810.github.io/latenttinker/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kashyin0810/latenttinker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kashyin0810/latenttinker/issues"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": {
+    "latenttinker": "bin/latenttinker.mjs"
+  },
+  "files": [
+    "index.html",
+    "styles.css",
+    "src/",
+    "assets/",
+    "bin/",
+    "scripts/",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/latenttinker.mjs --no-open",
+    "test": "node --test tests/*.test.cjs",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e",
+    "shots": "node scripts/screenshots.mjs",
+    "card": "node scripts/social-card.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "jepa",
+    "world-model",
+    "embodied-ai",
+    "robotics",
+    "self-supervised-learning",
+    "latent-planning",
+    "browser",
+    "zero-dependency"
+  ],
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
