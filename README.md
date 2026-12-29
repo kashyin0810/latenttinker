@@ -29,7 +29,7 @@ I come from an automation background and am moving toward embodied AI. I built t
 
 No account, no upload, no network calls after the page loads. The entire experiment lives in `index.html` + `src/`.
 
-<img src="docs/screenshots/lab.png" alt="The live lab after training: a robot arena, a 2-D latent map, training metrics and a completed plan" width="920">
+<img src="docs/demo.gif" alt="The latent map forming during training, then the planner driving the robot to the goal" width="920">
 
 *The reference run: 2,000 optimizer steps, readout R² 0.992, effective rank 2.00 / 2, plan reached in 7 steps.*
 
